@@ -130,18 +130,24 @@ function readExport(file) {
 		col[gc] = i;
 	}
 	const batting = (r) => Object.fromEntries(BATTING_FIELDS.map(([ours, gc]) => [ours, toNumber(r[col[gc]])]));
+	const gpCol = header.indexOf('GP');
 
 	const players = [];
+	const skipped = [];
 	let totals = null;
 	for (const r of rows.slice(2)) {
 		if (r[0] === 'Totals') totals = batting(r);
 		else if (r[0] === 'Glossary') break;
 		else if ((r[1] || r[2] || '').trim()) {
-			players.push({ name: `${r[2].trim()} ${r[1].trim()}`.trim(), ...batting(r) });
+			const name = `${r[2].trim()} ${r[1].trim()}`.trim();
+			const line = batting(r);
+			// On the roster but never played: leave them out.
+			if (toNumber(r[gpCol]) === 0 && line.PA === 0) skipped.push(name);
+			else players.push({ name, ...line });
 		}
 	}
 	if (!totals) throw new Error(`${file}: no Totals row`);
-	return { players, totals };
+	return { players, skipped, totals };
 }
 
 // ---------- main ----------
@@ -175,7 +181,8 @@ function main() {
 		const clash = keptTeams.find((t) => t.id === teamId);
 		if (clash) errors.push(`teamId ${teamId} is already used by ${clash.Year} ${clash.Session}`);
 
-		const { players, totals } = readExport(path.join(yearDir, season.file));
+		const { players, skipped, totals } = readExport(path.join(yearDir, season.file));
+		if (skipped.length) console.log(`${year} ${season.session}: skipped (0 GP, 0 PA): ${skipped.join(', ')}`);
 		for (const p of players) {
 			const playerId = nameToId[p.name];
 			if (!playerId) {

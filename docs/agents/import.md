@@ -89,6 +89,7 @@ Re-running the import is safe. Rows with the same Year + Session are replaced, s
 
 - Reads only the **batting** section of each export. Pitching and fielding repeat column names like `H`, `BB`, `SO` and `LOB`, so the script finds where the Batting banner in row 1 ends.
 - Field mapping: `H`→`Hits`, `1B`→`S`, `2B`→`D`, `3B`→`T`, `SO`→`K`, `BA/RISP`→`BARISP`, `2OUTRBI`→`TWOOUTRBI`; `PA AB HR BB SF FC RBI R AVG OBP SLG OPS LOB` are unchanged. `-` and `N/A` become `0`.
+- Players with 0 GP and 0 PA (on the roster but never played) are skipped and listed in the output. They don't need a `players.csv` entry.
 - Player rows: `First`/`Last` come from the `players.js` label, not the export. Row `id`s continue from the current highest.
 - Team rows come from the export's `Totals` row plus W-L from `seasons.csv`, with keys in the same order as the existing `teamStats.js` entries.
 - It rewrites both data files in their existing format (tabs, single quotes, trailing commas). Rewriting them unchanged produces identical files, so diffs stay clean.
@@ -102,5 +103,6 @@ Converting the 2022 SH-1 export reproduces that season's existing rows and team 
 | 2026 | SH-1, SH-2, SH-3 | 823–825 | New players 77–90. Unconfirmed: whether Kevin (87) is the same as Kevin (74). |
 | 2025 | SH-1, SH-2, SH-3 | 826–828 | New players 91–93 (Matt, Luke, Mehdi; no last names). "Luke" also appears in Spring 2024: ask before reusing 92. |
 | 2024 | SH-1, SH-2 (no fall session) | 829–830 | New players 94–102. Unconfirmed: whether Dillon (97) is the same as Dillon (52, 2016). |
+| 2023 | SH-1, SH-2, SH-3 | 831–833 | New players 103–107 (Jake Marlow; first-name-only Kevin, Ken, Tommy, Marc, each confirmed new). "Kaelin", "Kyle" and "Lucas" are Komlos (77) and the Schraders (81, 96). Jeremy Nagle skipped (0 GP). |
 
 Earlier years (2015–2022, teams 801–822) were entered by hand before this script existed.

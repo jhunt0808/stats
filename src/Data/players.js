@@ -407,6 +407,26 @@ const playersDropdown = [
 		value: 102,
 		label: 'Zion ',
 	},
+	{
+		value: 103,
+		label: 'Jake Marlow',
+	},
+	{
+		value: 104,
+		label: 'Kevin ',
+	},
+	{
+		value: 105,
+		label: 'Ken ',
+	},
+	{
+		value: 106,
+		label: 'Tommy ',
+	},
+	{
+		value: 107,
+		label: 'Marc ',
+	},
 ];
 
 export default playersDropdown;
