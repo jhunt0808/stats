@@ -371,6 +371,42 @@ const playersDropdown = [
 		value: 93,
 		label: 'Mehdi ',
 	},
+	{
+		value: 94,
+		label: 'Brandyn Routt',
+	},
+	{
+		value: 95,
+		label: 'Jake Routt',
+	},
+	{
+		value: 96,
+		label: 'Lucas Schrader',
+	},
+	{
+		value: 97,
+		label: 'Dillon ',
+	},
+	{
+		value: 98,
+		label: 'Brendan ',
+	},
+	{
+		value: 99,
+		label: 'Cameron ',
+	},
+	{
+		value: 100,
+		label: 'Cole ',
+	},
+	{
+		value: 101,
+		label: 'Derek ',
+	},
+	{
+		value: 102,
+		label: 'Zion ',
+	},
 ];
 
 export default playersDropdown;

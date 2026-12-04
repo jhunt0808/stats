@@ -101,5 +101,6 @@ Converting the 2022 SH-1 export reproduces that season's existing rows and team 
 |---|---|---|---|
 | 2026 | SH-1, SH-2, SH-3 | 823–825 | New players 77–90. Unconfirmed: whether Kevin (87) is the same as Kevin (74). |
 | 2025 | SH-1, SH-2, SH-3 | 826–828 | New players 91–93 (Matt, Luke, Mehdi; no last names). "Luke" also appears in Spring 2024: ask before reusing 92. |
+| 2024 | SH-1, SH-2 (no fall session) | 829–830 | New players 94–102. Unconfirmed: whether Dillon (97) is the same as Dillon (52, 2016). |
 
 Earlier years (2015–2022, teams 801–822) were entered by hand before this script existed.
