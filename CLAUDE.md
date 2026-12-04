@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+## Importing stats
+
+Season stats are imported from GameChanger CSV exports with `yarn import-stats <year>`. Before adding or changing stats data, read [docs/agents/import.md](docs/agents/import.md).
+
 ## Dev servers
 
 The developer usually has their own `yarn start` running on port 3000. When starting a dev server for testing, use a different port (e.g. `PORT=3456`) and stop only that server, by port or PID:

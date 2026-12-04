@@ -303,6 +303,62 @@ const playersDropdown = [
 		value: 76,
 		label: 'Tyler ',
 	},
+	{
+		value: 77,
+		label: 'Kaelen Komlos',
+	},
+	{
+		value: 78,
+		label: 'Nick Bohlmann',
+	},
+	{
+		value: 79,
+		label: 'Riley Copeland',
+	},
+	{
+		value: 80,
+		label: 'Scott Vogt',
+	},
+	{
+		value: 81,
+		label: 'Kyle Schrader',
+	},
+	{
+		value: 82,
+		label: 'Brad Morie',
+	},
+	{
+		value: 83,
+		label: 'Danny Hinkamp',
+	},
+	{
+		value: 84,
+		label: 'Tom Schmidt',
+	},
+	{
+		value: 85,
+		label: 'Nick D',
+	},
+	{
+		value: 86,
+		label: 'Jake H',
+	},
+	{
+		value: 87,
+		label: 'Kevin ',
+	},
+	{
+		value: 88,
+		label: 'Justin ',
+	},
+	{
+		value: 89,
+		label: 'Lorenzo ',
+	},
+	{
+		value: 90,
+		label: 'Zach ',
+	},
 ];
 
 export default playersDropdown;
