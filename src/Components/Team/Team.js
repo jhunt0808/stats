@@ -63,8 +63,8 @@ const Team = (props) => {
 	const name = props.teamName;
 	const season = filteredTeams[0];
 	const seasonSubtitle = season
-		? `${season.Year} season`
-		: `Every ${name} season`;
+		? `${season.Year} session`
+		: `Every ${name} session`;
 
 	const resetSessionSelect = () => {
 		sessionOptions.forEach((so) => {
@@ -161,7 +161,7 @@ const Team = (props) => {
 			<div className={styles.teamInfo}>
 				<div className={styles.teamLeaders}>
 					<h2 className='section-title'>
-						{season ? 'Season leaders' : 'Best seasons'}
+						{season ? 'Session leaders' : 'Best sessions'}
 					</h2>
 					<div className={styles.topPerformersWrapper}>
 						<TopPerformers

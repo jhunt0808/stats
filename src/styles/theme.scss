@@ -22,6 +22,11 @@
 	--header-muted: rgba(255, 255, 255, 0.7);
 	--win: #1f8a4c;
 	--loss: #b3402e;
+	--gold: #f2c230;
+	--gold-text: #8a6500;
+	--gold-soft: rgba(242, 194, 48, 0.18);
+	--scoreboard: #0b2238;
+	--scoreboard-2: #12304d;
 	--shadow: 0 1px 2px rgba(14, 27, 43, 0.05), 0 2px 8px rgba(14, 27, 43, 0.06);
 	--shadow-hover: 0 4px 16px rgba(14, 27, 43, 0.12);
 	color-scheme: light;
@@ -47,6 +52,11 @@
 	--header-muted: rgba(230, 237, 244, 0.65);
 	--win: #4cc27f;
 	--loss: #ef7a66;
+	--gold: #f5cd4a;
+	--gold-text: #f5cd4a;
+	--gold-soft: rgba(245, 205, 74, 0.16);
+	--scoreboard: #08182a;
+	--scoreboard-2: #0f2740;
 	--shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 	--shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.5);
 	color-scheme: dark;
@@ -57,6 +67,9 @@
 	--radius: 12px;
 	--radius-sm: 8px;
 	--content-width: 1280px;
+	--font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+	// Two-tone diagonal trim, like jersey piping.
+	--stripe: repeating-linear-gradient(-45deg, var(--gold) 0 6px, transparent 6px 12px);
 	--font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
@@ -90,14 +103,30 @@ a {
 
 // Page heading used at the top of every page.
 .page-header {
-	padding: 8px 0 20px;
+	padding: 8px 0 24px;
 
 	h1 {
-		font-size: 28px;
-		font-weight: 700;
-		letter-spacing: -0.02em;
+		font-family: var(--font-display);
+		font-size: 40px;
+		font-style: italic;
+		font-weight: 800;
+		letter-spacing: 0.01em;
+		line-height: 1;
 		margin: 0;
-		padding: 0;
+		padding: 0 0 10px;
+		position: relative;
+		text-transform: uppercase;
+
+		// Short gold stripe under the title.
+		&::after {
+			background: var(--stripe);
+			bottom: 0;
+			content: '';
+			height: 6px;
+			left: 0;
+			position: absolute;
+			width: 72px;
+		}
 	}
 
 	.page-subtitle {
@@ -109,9 +138,10 @@ a {
 
 .section-title {
 	color: var(--text-muted);
-	font-size: 13px;
-	font-weight: 600;
-	letter-spacing: 0.06em;
+	font-family: var(--font-display);
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
 	margin: 0;
 	padding: 0 0 10px;
 	text-transform: uppercase;
@@ -147,9 +177,11 @@ a {
 
 	.rdt_TableCol {
 		color: var(--text-muted);
-		font-size: 12px;
-		font-weight: 600;
-		letter-spacing: 0.02em;
+		font-family: var(--font-display);
+		font-size: 14px;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
 	}
 
 	.rdt_TableCell a {
@@ -198,7 +230,20 @@ a {
 }
 
 .stat-tile {
-	padding: 14px 16px;
+	overflow: hidden;
+	padding: 14px 16px 14px 20px;
+	position: relative;
+
+	// Accent bar down the left edge.
+	&::before {
+		background: var(--accent);
+		bottom: 0;
+		content: '';
+		left: 0;
+		position: absolute;
+		top: 0;
+		width: 4px;
+	}
 
 	.stat-tile-label {
 		color: var(--text-muted);
@@ -209,11 +254,12 @@ a {
 	}
 
 	.stat-tile-value {
-		font-size: 28px;
+		font-family: var(--font-display);
+		font-size: 40px;
+		font-style: italic;
 		font-variant-numeric: tabular-nums;
-		font-weight: 700;
-		letter-spacing: -0.02em;
-		line-height: 1.2;
+		font-weight: 800;
+		line-height: 1.05;
 		margin-top: 4px;
 	}
 

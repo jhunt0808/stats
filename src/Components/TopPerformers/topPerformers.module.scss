@@ -1,24 +1,33 @@
 .topPerformer {
-	padding: 14px 16px 10px;
+	overflow: hidden;
+	padding: 0 16px 10px;
 }
 
+// Dark scoreboard-style strip across the top of the card.
 .category {
 	align-items: baseline;
+	background: var(--scoreboard);
+	border-bottom: 3px solid var(--gold);
+	color: #fff;
 	display: flex;
 	gap: 8px;
 	justify-content: space-between;
-	padding-bottom: 8px;
+	margin: 0 -16px 6px;
+	padding: 8px 16px 6px;
 }
 
 .stat {
-	font-size: 13px;
-	font-weight: 700;
-	letter-spacing: 0.06em;
+	font-family: var(--font-display);
+	font-size: 22px;
+	font-style: italic;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	line-height: 1;
 	text-transform: uppercase;
 }
 
 .criteria {
-	color: var(--text-muted);
+	color: rgba(255, 255, 255, 0.65);
 	font-size: 11px;
 }
 
@@ -41,12 +50,12 @@
 		border-top: none;
 
 		.rank {
-			background: var(--accent);
-			color: #fff;
+			background: var(--gold);
+			color: #3b2a00;
 		}
 
 		.value {
-			color: var(--accent-strong);
+			color: var(--gold-text);
 		}
 	}
 }
@@ -90,6 +99,8 @@
 }
 
 .value {
+	font-family: var(--font-display);
+	font-size: 20px;
 	font-variant-numeric: tabular-nums;
 	font-weight: 700;
 }

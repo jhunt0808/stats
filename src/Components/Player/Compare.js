@@ -81,11 +81,11 @@ const Compare = () => {
 		<div>
 			<PageHeader
 				title='Compare Players'
-				subtitle='Pick players to see their seasons side by side.'
+				subtitle='Pick players to see their sessions side by side.'
 			/>
 			<div className={styles.teamInfo}>
 				<div className={styles.teamLeaders}>
-					<h2 className='section-title'>Best seasons</h2>
+					<h2 className='section-title'>Best sessions</h2>
 					<div className={styles.topPerformersWrapper}>
 						<TopPerformers
 							filteredPlayers={filteredPlayers}

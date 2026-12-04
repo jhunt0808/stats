@@ -133,7 +133,7 @@ const StatsTable = () => {
 
 	return (
 		<>
-			<PageHeader title='All Stats' subtitle='Every player, every season.' />
+			<PageHeader title='All Stats' subtitle='Every player, every session.' />
 			<div>
 				<div className={styles.teamInfo}>
 					{/* <div className={styles.record}>
@@ -143,7 +143,7 @@ const StatsTable = () => {
 					</div>
 				</div> */}
 					<div className={styles.teamLeaders}>
-						<h2 className='section-title'>Best seasons</h2>
+						<h2 className='section-title'>Best sessions</h2>
 						<div className={styles.topPerformersWrapper}>
 							<TopPerformers filteredPlayers={statsData} param={fields.AVG} />
 

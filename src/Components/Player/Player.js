@@ -152,7 +152,7 @@ const Player = (playerId) => {
 				subtitle={
 					career &&
 					`${teams.join(' & ')} · ${span} · ${allSeasons.length} ${
-						allSeasons.length === 1 ? 'season' : 'seasons'
+						allSeasons.length === 1 ? 'session' : 'sessions'
 					}`
 				}
 			/>
@@ -170,7 +170,7 @@ const Player = (playerId) => {
 					<SeasonChart rows={allSeasons} />
 				</>
 			)}
-			<h2 className='section-title'>Seasons</h2>
+			<h2 className='section-title'>Sessions</h2>
 			<div className='table-card'>
 				<DataTable
 					showFooter

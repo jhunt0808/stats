@@ -11,8 +11,21 @@ import statsData from '../../Data/stats';
 import calcTotals from '../../utils/totals';
 import { rate, sessionAbbr } from '../../utils/format';
 import { teamSeasons } from '../../utils/seasons';
-import StatTile from '../../shared/StatTile';
 import styles from './home.module.scss';
+
+// Decorative softball with red stitching.
+const Softball = ({ className }) => (
+	<svg className={className} viewBox='0 0 100 100' aria-hidden='true'>
+		<circle cx='50' cy='50' r='48' fill='var(--gold)' />
+		<path
+			d='M22 12 C40 32 40 68 22 88 M78 12 C60 32 60 68 78 88'
+			fill='none'
+			stroke='#c8312a'
+			strokeWidth='2.5'
+			strokeDasharray='5 4'
+		/>
+	</svg>
+);
 
 const TEAMS = ['Scared Hitless', 'Journey 2'];
 const MIN_CAREER_AB = 50;
@@ -60,7 +73,7 @@ const TeamCard = ({ name }) => {
 					</h2>
 					<div className={styles.teamMeta}>
 						{first === last ? first : `${first}–${last}`} · {seasons.length}{' '}
-						{seasons.length === 1 ? 'season' : 'seasons'}
+						{seasons.length === 1 ? 'session' : 'sessions'}
 					</div>
 				</div>
 				<div className={styles.record}>
@@ -75,7 +88,7 @@ const TeamCard = ({ name }) => {
 				className={styles.latest}
 				href={`/teams/${latest.Session}/${latest.id}`}
 			>
-				<span className={styles.latestLabel}>Latest season</span>
+				<span className={styles.latestLabel}>Latest session</span>
 				<span className={styles.latestSeason}>
 					{sessionAbbr(latest.Session)} · {latest.Year}
 				</span>
@@ -121,7 +134,7 @@ const EXPLORE = [
 		href: '/teams',
 		icon: faTrophy,
 		title: 'Team Stats',
-		text: 'Records and totals for every season.',
+		text: 'Records and totals for every session.',
 	},
 	{
 		href: '/career',
@@ -133,13 +146,13 @@ const EXPLORE = [
 		href: '/compare',
 		icon: faScaleBalanced,
 		title: 'Compare Players',
-		text: 'Put players’ seasons side by side.',
+		text: 'Put players’ sessions side by side.',
 	},
 	{
 		href: '/all',
 		icon: faTableList,
 		title: 'All Stats',
-		text: 'Every player, every season, filterable.',
+		text: 'Every player, every session, filterable.',
 	},
 ];
 
@@ -151,21 +164,28 @@ const Home = () => {
 
 	return (
 		<div className={styles.home}>
-			<div className={styles.hero}>
-				<h1>Softball Stats</h1>
-				<p>
-					Every at-bat for Scared Hitless and Journey 2 since{' '}
-					{Math.min(...years)}.
-				</p>
-			</div>
-
-			<div className={styles.tiles}>
-				<StatTile label='Seasons' value={seasons} />
-				<StatTile label='Players' value={players} />
-				<StatTile label='Hits' value={all.Hits.toLocaleString()} />
-				<StatTile label='Home runs' value={all.HR.toLocaleString()} />
-				<StatTile label='Runs' value={all.R.toLocaleString()} />
-			</div>
+			<section className={styles.scoreboard}>
+				<Softball className={styles.ball} />
+				<div className={styles.hero}>
+					<div className={styles.kicker}>Since {Math.min(...years)}</div>
+					<h1>Softball Stats</h1>
+					<p>Every at-bat for Scared Hitless and Journey 2.</p>
+				</div>
+				<dl className={styles.board}>
+					{[
+						['Sessions', seasons],
+						['Players', players],
+						['Hits', all.Hits.toLocaleString()],
+						['Home runs', all.HR.toLocaleString()],
+						['Runs', all.R.toLocaleString()],
+					].map(([label, value]) => (
+						<div key={label} className={styles.cell}>
+							<dt>{label}</dt>
+							<dd>{value}</dd>
+						</div>
+					))}
+				</dl>
+			</section>
 
 			<div className={styles.teams}>
 				{TEAMS.map((name) => (

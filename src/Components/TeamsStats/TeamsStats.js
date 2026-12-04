@@ -122,11 +122,11 @@ const TeamsStats = () => {
 		<div>
 			<PageHeader
 				title='Team Stats'
-				subtitle='Season-by-season totals for every team.'
+				subtitle='Session-by-session totals for every team.'
 			/>
 			<div className={styles.teamInfo}>
 				<div className={styles.teamLeaders}>
-					<h2 className='section-title'>Best seasons</h2>
+					<h2 className='section-title'>Best sessions</h2>
 					<div className={styles.topPerformersWrapper}>
 						<TopPerformers
 							filteredPlayers={filteredPlayers}
