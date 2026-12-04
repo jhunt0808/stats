@@ -15,6 +15,12 @@ import StatTile from '../../shared/StatTile';
 import SeasonChart from './SeasonChart';
 import calcTotals from '../../utils/totals';
 import { rate } from '../../utils/format';
+import SegmentedControl from '../../shared/SegmentedControl';
+
+const ALL_TEAMS = 'all';
+
+// 'Scared Hitless - 2' → 'Scared Hitless'; 'Journey 2' stays as is.
+const teamOf = (row) => row.Session.replace(/ - \d$/, '');
 
 const customStyles = {
 	headCells: {
@@ -35,6 +41,7 @@ const customStyles = {
 const Player = (playerId) => {
 	const [sessions, setSessions] = useState(sessionsArray);
 	const [years, setYears] = useState(yearsArray);
+	const [team, setTeam] = useState(ALL_TEAMS);
 	let filteredPlayers = [];
 	let name = '';
 	let player = [];
@@ -42,7 +49,8 @@ const Player = (playerId) => {
 		filteredPlayers = statsData
 			.filter((player) => player.PlayerId === playerId.playerId)
 			.filter((team) => years.includes(team.Year))
-			.filter((team) => sessions.includes(team.Session));
+			.filter((team) => sessions.includes(team.Session))
+			.filter((row) => team === ALL_TEAMS || teamOf(row) === team);
 		player = playersData.filter((player) => player.value === playerId.playerId);
 		name = [player[0].label];
 	};
@@ -129,17 +137,12 @@ const Player = (playerId) => {
 	const allSeasons = statsData.filter(
 		(row) => row.PlayerId === playerId.playerId,
 	);
-	const career = allSeasons.length ? calcTotals(allSeasons) : null;
+	const teamRows = allSeasons.filter(
+		(row) => team === ALL_TEAMS || teamOf(row) === team,
+	);
+	const career = teamRows.length ? calcTotals(teamRows) : null;
 	const seasonYears = allSeasons.map((row) => Number(row.Year));
-	const teams = [
-		...new Set(
-			allSeasons.map((row) =>
-				row.Session.startsWith('Scared Hitless')
-					? 'Scared Hitless'
-					: row.Session,
-			),
-		),
-	];
+	const teams = [...new Set(allSeasons.map(teamOf))];
 	const span =
 		Math.min(...seasonYears) === Math.max(...seasonYears)
 			? Math.min(...seasonYears)
@@ -150,15 +153,29 @@ const Player = (playerId) => {
 			<PageHeader
 				title={name}
 				subtitle={
-					career &&
+					allSeasons.length > 0 &&
 					`${teams.join(' & ')} · ${span} · ${allSeasons.length} ${
 						allSeasons.length === 1 ? 'session' : 'sessions'
 					}`
 				}
 			/>
+			{teams.length > 1 && (
+				<SegmentedControl
+					className={styles.teamToggle}
+					label='Team'
+					options={[
+						{ value: ALL_TEAMS, label: 'All teams' },
+						...teams.map((t) => ({ value: t, label: t })),
+					]}
+					value={team}
+					onChange={setTeam}
+				/>
+			)}
 			{career && (
 				<>
-					<h2 className='section-title'>Career</h2>
+					<h2 className='section-title'>
+						{team === ALL_TEAMS ? 'Career' : `Career · ${team}`}
+					</h2>
 					<div className={teamStyles.statTiles}>
 						<StatTile label='AVG' value={rate(career.AVG)} />
 						<StatTile label='OPS' value={rate(career.OPS)} />
@@ -167,7 +184,7 @@ const Player = (playerId) => {
 						<StatTile label='RBI' value={career.RBI} />
 						<StatTile label='Runs' value={career.R} />
 					</div>
-					<SeasonChart rows={allSeasons} />
+					<SeasonChart rows={teamRows} />
 				</>
 			)}
 			<h2 className='section-title'>Sessions</h2>

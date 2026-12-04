@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import calcTotals from '../../utils/totals';
-import { rate } from '../../utils/format';
+import { rate, seasonLabel } from '../../utils/format';
+import { bySeasonDesc } from '../../utils/seasons';
 import styles from './seasonChart.module.scss';
+import SegmentedControl from '../../shared/SegmentedControl';
 
 const METRICS = [
 	{ key: 'AVG', label: 'AVG', format: rate },
@@ -11,7 +13,14 @@ const METRICS = [
 	{ key: 'RBI', label: 'RBI', format: String },
 ];
 
+const VIEWS = [
+	{ value: 'year', label: 'By year' },
+	{ value: 'session', label: 'By session' },
+];
+
 const PAD = { top: 16, right: 8, bottom: 28, left: 44 };
+// Space between year groups in session view, as a fraction of one bar slot.
+const GROUP_GAP = 0.8;
 
 // Round tick spacing (1, 2, 2.5 or 5 × a power of ten) giving at most 5 steps.
 const niceStep = (max) => {
@@ -21,10 +30,11 @@ const niceStep = (max) => {
 	return [1, 2, 2.5, 5, 10].map((m) => m * pow).find((st) => st >= raw);
 };
 
-// Bar chart of one stat per calendar year, combining every session the
-// player played that year.
+// Bar chart of one stat over a player's career: one bar per calendar year
+// (combining that year's sessions), or one bar per session grouped by year.
 const SeasonChart = ({ rows }) => {
 	const [metric, setMetric] = useState(METRICS[0]);
+	const [view, setView] = useState('year');
 	const [hover, setHover] = useState(null);
 	const [W, setW] = useState(960);
 	const plotRef = useRef(null);
@@ -41,17 +51,34 @@ const SeasonChart = ({ rows }) => {
 	}, []);
 	const H = W < 600 ? 200 : 260;
 
+	if (rows.length < 2) return null;
+
 	const byYear = {};
 	rows.forEach((r) => (byYear[r.Year] = byYear[r.Year] || []).push(r));
-	const data = Object.keys(byYear)
-		.sort()
-		.map((year) => ({
-			year,
-			sessions: byYear[year].length,
-			...calcTotals(byYear[year]),
-		}));
-
-	if (data.length < 2) return null;
+	const years = Object.keys(byYear).sort();
+	// Each bar: { key, year, title, note, ...stats }.
+	const data =
+		view === 'year'
+			? years.map((year) => {
+					const n = byYear[year].length;
+					return {
+						...calcTotals(byYear[year]),
+						key: year,
+						year,
+						title: year,
+						note: `${n} ${n === 1 ? 'session' : 'sessions'}`,
+					};
+				})
+			: [...rows]
+					.sort(bySeasonDesc)
+					.reverse()
+					.map((row) => ({
+						...row,
+						key: `${row.Session}-${row.Year}`,
+						year: row.Year,
+						title: seasonLabel(row),
+						note: row.Session.replace(/ - \d$/, ''),
+					}));
 
 	const isRate = metric.format === rate;
 	const step = niceStep(Math.max(...data.map((d) => d[metric.key])));
@@ -64,8 +91,19 @@ const SeasonChart = ({ rows }) => {
 		isRate ? rate(t).replace(/0+$/, '').replace(/\.$/, '') || '0' : t;
 	const plotW = W - PAD.left - PAD.right;
 	const plotH = H - PAD.top - PAD.bottom;
-	const band = plotW / data.length;
-	const barW = Math.min(44, band * 0.6);
+	// Bars sit in equal slots; session view adds a gap between years.
+	const gap = view === 'session' ? GROUP_GAP : 0;
+	const band = plotW / (data.length + gap * (years.length - 1));
+	const slotX = (i) =>
+		PAD.left + band * (i + gap * years.indexOf(data[i].year));
+	const barW = Math.min(44, band * (view === 'session' ? 0.75 : 0.6));
+	// Year labels sit under the middle of each year's bars.
+	const yearLabels = years.map((year) => {
+		const idx = data.flatMap((d, i) => (d.year === year ? [i] : []));
+		const first = slotX(idx[0]);
+		const last = slotX(idx[idx.length - 1]) + band;
+		return { year, x: (first + last) / 2, width: last - first };
+	});
 	const y = (v) => PAD.top + plotH - (v / max) * plotH;
 	const best = data.reduce((a, b) => (b[metric.key] > a[metric.key] ? b : a));
 	const hovered = hover !== null ? data[hover] : null;
@@ -73,31 +111,33 @@ const SeasonChart = ({ rows }) => {
 	return (
 		<section className={`card ${styles.chartCard}`}>
 			<div className={styles.chartHeader}>
-				<h2 className='section-title'>{metric.label} by year</h2>
-				<div
-					className={styles.segmented}
-					role='group'
-					aria-label='Stat to chart'
-				>
-					{METRICS.map((m) => (
-						<button
-							key={m.key}
-							type='button'
-							className={m.key === metric.key ? styles.selected : ''}
-							aria-pressed={m.key === metric.key}
-							onClick={() => setMetric(m)}
-						>
-							{m.label}
-						</button>
-					))}
+				<h2 className='section-title'>
+					{metric.label} by {view}
+				</h2>
+				<div className={styles.controls}>
+					<SegmentedControl
+						label='Group bars by'
+						options={VIEWS}
+						value={view}
+						onChange={(v) => {
+							setView(v);
+							setHover(null);
+						}}
+					/>
+					<SegmentedControl
+						label='Stat to chart'
+						options={METRICS.map((m) => ({ value: m.key, label: m.label }))}
+						value={metric.key}
+						onChange={(key) => setMetric(METRICS.find((m) => m.key === key))}
+					/>
 				</div>
 			</div>
 			<div className={styles.plot} ref={plotRef}>
 				<svg
 					viewBox={`0 0 ${W} ${H}`}
 					role='img'
-					aria-label={`${metric.label} by year: ${data
-						.map((d) => `${d.year} ${metric.format(d[metric.key])}`)
+					aria-label={`${metric.label} by ${view}: ${data
+						.map((d) => `${d.title} ${metric.format(d[metric.key])}`)
 						.join(', ')}`}
 					onMouseLeave={() => setHover(null)}
 				>
@@ -121,12 +161,12 @@ const SeasonChart = ({ rows }) => {
 						</g>
 					))}
 					{data.map((d, i) => {
-						const cx = PAD.left + band * i + band / 2;
+						const cx = slotX(i) + band / 2;
 						const top = y(d[metric.key]);
 						const h = PAD.top + plotH - top;
 						const r = Math.min(4, h);
 						return (
-							<g key={d.year}>
+							<g key={d.key}>
 								<path
 									className={`${styles.bar} ${hover === i ? styles.barHover : ''}`}
 									d={`M${cx - barW / 2},${top + h} V${top + r} q0,-${r} ${r},-${r} H${
@@ -143,16 +183,8 @@ const SeasonChart = ({ rows }) => {
 										{metric.format(d[metric.key])}
 									</text>
 								)}
-								<text
-									className={styles.axis}
-									x={cx}
-									y={H - 8}
-									textAnchor='middle'
-								>
-									{band < 40 ? `'${d.year.slice(2)}` : d.year}
-								</text>
 								<rect
-									x={PAD.left + band * i}
+									x={slotX(i)}
 									y={PAD.top}
 									width={band}
 									height={plotH}
@@ -162,22 +194,32 @@ const SeasonChart = ({ rows }) => {
 							</g>
 						);
 					})}
+					{yearLabels.map(({ year, x, width }) => (
+						<text
+							key={year}
+							className={styles.axis}
+							x={x}
+							y={H - 8}
+							textAnchor='middle'
+						>
+							{width < 40 ? `'${year.slice(2)}` : year}
+						</text>
+					))}
 				</svg>
 				{hovered && (
 					<div
 						className={styles.tooltip}
 						style={{
-							left: `${Math.min(88, Math.max(12, ((PAD.left + band * hover + band / 2) / W) * 100))}%`,
+							left: `${Math.min(88, Math.max(12, ((slotX(hover) + band / 2) / W) * 100))}%`,
 						}}
 					>
-						<div className={styles.tooltipTitle}>{hovered.year}</div>
+						<div className={styles.tooltipTitle}>{hovered.title}</div>
 						<div>
 							{metric.label}{' '}
 							<strong>{metric.format(hovered[metric.key])}</strong>
 						</div>
 						<div className={styles.tooltipNote}>
-							{hovered.AB} AB · {hovered.sessions}{' '}
-							{hovered.sessions === 1 ? 'session' : 'sessions'}
+							{hovered.AB} AB · {hovered.note}
 						</div>
 					</div>
 				)}
