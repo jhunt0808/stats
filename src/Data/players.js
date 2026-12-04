@@ -268,10 +268,6 @@ const playersDropdown = [
 		label: 'Ross Politte',
 	},
 	{
-		value: 68,
-		label: 'Matt ',
-	},
-	{
 		value: 69,
 		label: 'Jeff Schuchardt',
 	},
@@ -302,6 +298,134 @@ const playersDropdown = [
 	{
 		value: 76,
 		label: 'Tyler ',
+	},
+	{
+		value: 77,
+		label: 'Kaelen Komlos',
+	},
+	{
+		value: 78,
+		label: 'Nick Bohlmann',
+	},
+	{
+		value: 79,
+		label: 'Riley Copeland',
+	},
+	{
+		value: 80,
+		label: 'Scott Vogt',
+	},
+	{
+		value: 81,
+		label: 'Kyle Schrader',
+	},
+	{
+		value: 82,
+		label: 'Brad Morie',
+	},
+	{
+		value: 83,
+		label: 'Danny Hinkamp',
+	},
+	{
+		value: 84,
+		label: 'Tom Schmidt',
+	},
+	{
+		value: 85,
+		label: 'Nick D',
+	},
+	{
+		value: 86,
+		label: 'Jake H',
+	},
+	{
+		value: 87,
+		label: 'Kevin ',
+	},
+	{
+		value: 88,
+		label: 'Justin ',
+	},
+	{
+		value: 89,
+		label: 'Lorenzo ',
+	},
+	{
+		value: 90,
+		label: 'Zach ',
+	},
+	{
+		value: 91,
+		label: 'Matt ',
+	},
+	{
+		value: 92,
+		label: 'Luke ',
+	},
+	{
+		value: 93,
+		label: 'Mehdi ',
+	},
+	{
+		value: 94,
+		label: 'Brandyn Routt',
+	},
+	{
+		value: 95,
+		label: 'Jake Routt',
+	},
+	{
+		value: 96,
+		label: 'Lucas Schrader',
+	},
+	{
+		value: 97,
+		label: 'Dillon ',
+	},
+	{
+		value: 98,
+		label: 'Brendan ',
+	},
+	{
+		value: 99,
+		label: 'Cameron ',
+	},
+	{
+		value: 100,
+		label: 'Cole ',
+	},
+	{
+		value: 101,
+		label: 'Derek ',
+	},
+	{
+		value: 102,
+		label: 'Zion ',
+	},
+	{
+		value: 103,
+		label: 'Jake Marlow',
+	},
+	{
+		value: 104,
+		label: 'Kevin ',
+	},
+	{
+		value: 105,
+		label: 'Ken ',
+	},
+	{
+		value: 106,
+		label: 'Tommy ',
+	},
+	{
+		value: 107,
+		label: 'Marc ',
+	},
+	{
+		value: 108,
+		label: 'Max ',
 	},
 ];
 
