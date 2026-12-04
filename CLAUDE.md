@@ -21,7 +21,9 @@ This is still a Create React App (react-scripts 5) project, and CRA is no longer
 - **`sass` pinned to `~1.77.8`**: newer Sass versions emit dozens of deprecation warnings: the legacy JS API (used by CRA's sass-loader 12, which can't be changed without ejecting), plus `@import` and `darken()` in our `.scss` files. 1.77.8 is the last release before those warnings.
 - **`resolutions` → `postcss-modules-scope` `3.2.0`**: 3.2.1 switched to postcss-selector-parser v7, which escapes class names that css-loader 6 has already escaped. CSS-module classes whose hash contains `+` or `/` (e.g. `filtersWrapper__pR+Rw`) then never match, so their styles silently disappear.
 
-Moving off CRA (e.g. to Vite) would remove the need for both pins.
+- **Security `resolutions`** (`@tootallnate/once`, `serialize-javascript`, `underscore`, `uuid`, `websocket-driver`): force patched versions of CRA's transitive deps. Each was checked to keep the API its consumer uses. Don't add resolutions for the remaining `yarn audit` findings. They break CRA: `nth-check` 2 (svgo 1 calls it as a function), `postcss` 8 (resolve-url-loader 4), `svgo` 2 (@svgr 5), and `webpack-dev-server` 5 (react-scripts' dev config). All of these only run at build time or on the local dev server.
+
+Moving off CRA (e.g. to Vite) would remove the need for all of these pins.
 
 ## react-data-table-component v8 quirks
 
