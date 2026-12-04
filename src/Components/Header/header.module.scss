@@ -1,27 +1,98 @@
-@import '../../colors.scss';
-
 .header {
-	background: $primary;
-	color: $white;
+	background: var(--header-bg);
+	color: var(--header-text);
+	position: sticky;
+	top: 0;
+	z-index: 20;
+}
+
+.inner {
+	align-items: center;
 	display: flex;
-	flex-direction: row;
+	gap: 24px;
+	height: 60px;
+	margin: 0 auto;
+	max-width: var(--content-width);
+	padding: 0 16px;
+}
+
+.brand {
+	align-items: center;
+	color: var(--header-text);
+	display: flex;
 	font-size: 18px;
-	justify-content: space-between;
-	padding: 16px;
-	//width: 100%;
+	font-weight: 700;
+	gap: 10px;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
 
-	.logo {
-		a {
-			color: $white;
-			text-decoration: none;
+	&:hover {
+		color: var(--header-text);
+		text-decoration: none;
+	}
+}
 
-			&:hover {
-				color: $white;
-			}
-		}
+.brandIcon {
+	color: #f2d64b;
+	font-size: 20px;
+}
+
+.nav {
+	display: none;
+	gap: 4px;
+
+	@media (min-width: 1000px) {
+		display: flex;
+	}
+}
+
+.navLink {
+	border-radius: 8px;
+	color: var(--header-muted);
+	font-size: 14px;
+	font-weight: 500;
+	padding: 8px 12px;
+	white-space: nowrap;
+
+	&:hover {
+		background: rgba(255, 255, 255, 0.08);
+		color: var(--header-text);
+		text-decoration: none;
 	}
 
-	.menuIcon {
-		cursor: pointer;
+	&:global(.active) {
+		background: rgba(255, 255, 255, 0.14);
+		color: var(--header-text);
+	}
+}
+
+.actions {
+	align-items: center;
+	display: flex;
+	gap: 4px;
+	margin-left: auto;
+}
+
+.iconButton {
+	align-items: center;
+	background: transparent;
+	border: none;
+	border-radius: 8px;
+	color: var(--header-text);
+	cursor: pointer;
+	display: flex;
+	font-size: 17px;
+	height: 38px;
+	justify-content: center;
+	width: 38px;
+
+	&:hover {
+		background: rgba(255, 255, 255, 0.1);
+	}
+}
+
+.menuButton {
+	@media (min-width: 1000px) {
+		display: none;
 	}
 }

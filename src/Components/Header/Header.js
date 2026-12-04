@@ -1,57 +1,73 @@
 import React, { useState } from 'react';
-import styles from './header.module.scss';
+import { useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBars, faTimesCircle } from '@fortawesome/free-solid-svg-icons';
+import { faBars, faBaseball, faXmark } from '@fortawesome/free-solid-svg-icons';
+import styles from './header.module.scss';
 import SlidingPanel from './SlidingPanel';
+import ThemeToggle from './ThemeToggle';
+import navLinks, { isActive } from '../../shared/navLinks';
 
 const Header = () => {
 	const [openPanel, setOpenPanel] = useState(false);
+	const { pathname } = useLocation();
 
-	let intViewportWidth = window.innerWidth;
-	let size = 50;
-
-	if (intViewportWidth > 1200) {
-		size = 17;
-	} else if (intViewportWidth > 500) {
-		size = 30;
-	}
+	const links = (className) =>
+		navLinks.map(({ href, label }) => {
+			const active = isActive(href, pathname);
+			return (
+				<a
+					key={href}
+					href={href}
+					className={`${className}${active ? ' active' : ''}`}
+					aria-current={active ? 'page' : undefined}
+				>
+					{label}
+				</a>
+			);
+		});
 
 	return (
 		<>
-			<div className={styles.header}>
-				<div className={styles.logo}>
-					<a href='/'>Stats</a>
+			<header className={styles.header}>
+				<div className={styles.inner}>
+					<a href='/' className={styles.brand}>
+						<FontAwesomeIcon icon={faBaseball} className={styles.brandIcon} />
+						Softball Stats
+					</a>
+					<nav className={styles.nav} aria-label='Main'>
+						{links(styles.navLink)}
+					</nav>
+					<div className={styles.actions}>
+						<ThemeToggle className={styles.iconButton} />
+						<button
+							type='button'
+							className={`${styles.iconButton} ${styles.menuButton}`}
+							onClick={() => setOpenPanel(true)}
+							aria-label='Open menu'
+						>
+							<FontAwesomeIcon icon={faBars} />
+						</button>
+					</div>
 				</div>
-				<div className={styles.menuIcon}>
-					<FontAwesomeIcon
-						icon={faBars}
-						onClick={() => setOpenPanel(true)}
-					/>
-				</div>
-			</div>
+			</header>
 			<SlidingPanel
 				isOpen={openPanel}
-				size={size}
 				backdropClicked={() => setOpenPanel(false)}
 			>
-				<div>
-					<div className='panelHeading'>
-						<FontAwesomeIcon
-							icon={faTimesCircle}
-							className='closeIcon'
-							onClick={() => setOpenPanel(false)}
-						/>
-					</div>
-					<div className='panelContent'>
-						<a href='/'>Home</a>
-						<a href='/teams/Scared Hitless'>Scared Hitless</a>
-						<a href='/teams/Journey 2'>Journey 2</a>
-						<a href='/teams'>Team Stats</a>
-						<a href='/career'>Career Stats</a>
-						<a href='/compare'>Compare Players</a>
-						<a href='/all'>View All Stats</a>
-					</div>
+				<div className='panelHeading'>
+					<span>Menu</span>
+					<button
+						type='button'
+						className='closeButton'
+						onClick={() => setOpenPanel(false)}
+						aria-label='Close menu'
+					>
+						<FontAwesomeIcon icon={faXmark} />
+					</button>
 				</div>
+				<nav className='panelContent' aria-label='Main'>
+					{links('panelLink')}
+				</nav>
 			</SlidingPanel>
 		</>
 	);

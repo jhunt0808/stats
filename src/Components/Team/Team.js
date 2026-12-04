@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { rate } from '../../utils/format';
+import StatTile from '../../shared/StatTile';
+import PageHeader from '../../shared/PageHeader';
 import DataTable from 'react-data-table-component';
 import statsData from '../../Data/stats';
 import teamStats from '../../Data/teamStats';
@@ -10,9 +13,7 @@ import sessionOptions from '../../Data/SessionOptions';
 import sessionsArray from '../../Data/Sessions';
 import yearOptions from '../../Data/YearOptions';
 import yearsArray from '../../Data/Years';
-import { ScrollSync, ScrollSyncPane } from 'react-scroll-sync';
 import columns from '../../Columns';
-import Totals from '../Totals';
 
 const customStyles = {
 	headCells: {
@@ -34,7 +35,6 @@ const Team = (props) => {
 	const [sessions, setSessions] = useState(sessionsArray);
 	const [years, setYears] = useState(yearsArray);
 	let filteredPlayers = [];
-	let totalsData = [];
 	let isJourney = false;
 
 	const filteredPlayersFunc = () => {
@@ -48,11 +48,9 @@ const Team = (props) => {
 
 		if (props.teamId) {
 			filteredPlayers = statsData.filter(
-				(team) => team.teamId === props.teamId
+				(team) => team.teamId === props.teamId,
 			);
 		}
-
-		totalsData = [filteredPlayers];
 	};
 
 	filteredPlayersFunc();
@@ -62,8 +60,11 @@ const Team = (props) => {
 		filteredTeams = teamStats.filter((team) => team.id === props.teamId);
 	}
 
-	let sessionYear = ' - ' + filteredPlayers[0]?.Year + ' - ';
-	let name = props.teamName;
+	const name = props.teamName;
+	const season = filteredTeams[0];
+	const seasonSubtitle = season
+		? `${season.Year} season`
+		: `Every ${name} season`;
 
 	const resetSessionSelect = () => {
 		sessionOptions.forEach((so) => {
@@ -147,26 +148,21 @@ const Team = (props) => {
 
 	return (
 		<div>
-			<div>
-				<h2>
-					{name} {props.teamId ? sessionYear : <></>} Team Page
-				</h2>
-			</div>
+			<PageHeader title={name} subtitle={seasonSubtitle} />
+			{season && (
+				<div className={styles.statTiles}>
+					<StatTile label='Record' value={`${season.WINS}–${season.LOSES}`} />
+					<StatTile label='AVG' value={rate(season.AVG)} />
+					<StatTile label='OPS' value={rate(season.OPS)} />
+					<StatTile label='Runs' value={season.R} />
+					<StatTile label='HR' value={season.HR} />
+				</div>
+			)}
 			<div className={styles.teamInfo}>
-				{!isNaN(props.teamId) ? (
-					<div className={styles.record}>
-						<h3>Record</h3>
-						<div>
-							{filteredTeams[0].WINS} - {filteredTeams[0].LOSES}
-						</div>
-					</div>
-				) : (
-					<></>
-				)}
 				<div className={styles.teamLeaders}>
-					<h3>
-						{name} {props.teamId ? sessionYear : <></>} Leaders
-					</h3>
+					<h2 className='section-title'>
+						{season ? 'Season leaders' : 'Best seasons'}
+					</h2>
 					<div className={styles.topPerformersWrapper}>
 						<TopPerformers
 							filteredPlayers={filteredPlayers}
@@ -193,29 +189,24 @@ const Team = (props) => {
 					</div>
 				</div>
 			</div>
-			<ScrollSync>
-				<div>
-					<ScrollSyncPane>
-						<DataTable
-							noHeader={true}
-							columns={columns}
-							data={filteredPlayers}
-							responsive
-							fixedHeader={true}
-							dense={true}
-							striped={true}
-							subHeader={subHeaderComponentMemo}
-							highlightOnHover={true}
-							defaultSortFieldId='AB'
-							defaultSortAsc={false}
-							customStyles={customStyles}
-						/>
-					</ScrollSyncPane>
-					<ScrollSyncPane>
-						<Totals data={totalsData} columns={columns} />
-					</ScrollSyncPane>
-				</div>
-			</ScrollSync>
+			<div className='table-card'>
+				<DataTable
+					showFooter
+					theme='stats'
+					noHeader={true}
+					columns={columns}
+					data={filteredPlayers}
+					responsive
+					fixedHeader={true}
+					dense={true}
+					striped={true}
+					subHeader={subHeaderComponentMemo}
+					highlightOnHover={true}
+					defaultSortFieldId='AB'
+					defaultSortAsc={false}
+					customStyles={customStyles}
+				/>
+			</div>
 		</div>
 	);
 };

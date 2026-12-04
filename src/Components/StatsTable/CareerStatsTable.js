@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PageHeader from '../../shared/PageHeader';
 import DataTable from 'react-data-table-component';
 import statsData from '../../Data/stats';
 import Filter from '../Filter/Filter';
@@ -6,8 +7,6 @@ import careerColumns from '../../CareerColumns';
 import yearOptions from '../../Data/YearOptions';
 import yearsArray from '../../Data/Years';
 import { leagueArray, leagueOptions } from '../../Data/league';
-import Totals from '../Totals';
-import { ScrollSync, ScrollSyncPane } from 'react-scroll-sync';
 import styles from '../Team/team.module.scss';
 import fields from '../../Data/performanceFields';
 import TopPerformers from '../TopPerformers/TopPerformers';
@@ -35,7 +34,6 @@ const CareerStatsTable = () => {
 	const [years, setYears] = useState(yearsArray);
 	const [league, setLeague] = useState(leagueArray);
 	const [resetPaginationToggle, setResetPaginationToggle] = useState(false);
-	let totalsData = [];
 
 	let careerStats = [];
 	const careerStatsFunc = () => {
@@ -59,7 +57,6 @@ const CareerStatsTable = () => {
 		// TODO: create filter for min AB
 		//careerStats = x.filter((player) => player.AB > 41);
 		careerStats = x;
-		totalsData = [careerStats];
 	};
 
 	careerStatsFunc();
@@ -150,58 +147,42 @@ const CareerStatsTable = () => {
 
 	return (
 		<div>
-			<div>
-				<h2>Career Stats</h2>
-			</div>
+			<PageHeader
+				title='Career Stats'
+				subtitle='Every player’s totals across all seasons and teams.'
+			/>
 			<div className={styles.teamInfo}>
 				<div className={styles.teamLeaders}>
-					<h3>Leaders</h3>
+					<h2 className='section-title'>Career leaders</h2>
 					<div className={styles.topPerformersWrapper}>
-						<TopPerformers
-							filteredPlayers={careerStats}
-							param={fields.AVG}
-						/>
+						<TopPerformers filteredPlayers={careerStats} param={fields.AVG} />
 
-						<TopPerformers
-							filteredPlayers={careerStats}
-							param={fields.HR}
-						/>
+						<TopPerformers filteredPlayers={careerStats} param={fields.HR} />
 
-						<TopPerformers
-							filteredPlayers={careerStats}
-							param={fields.RBI}
-						/>
-						<TopPerformers
-							filteredPlayers={careerStats}
-							param={fields.Hits}
-						/>
+						<TopPerformers filteredPlayers={careerStats} param={fields.RBI} />
+						<TopPerformers filteredPlayers={careerStats} param={fields.Hits} />
 					</div>
 				</div>
 			</div>
-			<ScrollSync>
-				<div>
-					<ScrollSyncPane>
-						<DataTable
-							columns={careerColumns}
-							data={careerStats}
-							fixedHeader={true}
-							responsive
-							subHeader={subHeaderComponentMemo}
-							dense={true}
-							persistTableHead
-							striped={true}
-							highlightOnHover={true}
-							customStyles={customStyles}
-							defaultSortFieldId='AB'
-							defaultSortAsc={false}
-							noHeader={true}
-						/>
-					</ScrollSyncPane>
-					<ScrollSyncPane>
-						<Totals data={totalsData} career={true} />
-					</ScrollSyncPane>
-				</div>
-			</ScrollSync>
+			<div className='table-card'>
+				<DataTable
+					showFooter
+					theme='stats'
+					columns={careerColumns}
+					data={careerStats}
+					fixedHeader={true}
+					responsive
+					subHeader={subHeaderComponentMemo}
+					dense={true}
+					persistTableHead
+					striped={true}
+					highlightOnHover={true}
+					customStyles={customStyles}
+					defaultSortFieldId='AB'
+					defaultSortAsc={false}
+					noHeader={true}
+				/>
+			</div>
 		</div>
 	);
 };

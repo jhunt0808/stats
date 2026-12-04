@@ -1,0 +1,110 @@
+.chartCard {
+	margin-bottom: 24px;
+	padding: 16px;
+}
+
+.chartHeader {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	justify-content: space-between;
+	padding-bottom: 8px;
+
+	h2 {
+		padding: 0;
+	}
+}
+
+.segmented {
+	background: var(--surface-2);
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	display: inline-flex;
+	padding: 2px;
+
+	button {
+		background: transparent;
+		border: none;
+		border-radius: 6px;
+		color: var(--text-muted);
+		cursor: pointer;
+		font: inherit;
+		font-size: 13px;
+		font-weight: 600;
+		padding: 5px 10px;
+
+		&:hover {
+			color: var(--text);
+		}
+	}
+
+	.selected {
+		background: var(--surface);
+		box-shadow: var(--shadow);
+		color: var(--text);
+	}
+}
+
+.plot {
+	position: relative;
+
+	svg {
+		display: block;
+		height: auto;
+		width: 100%;
+	}
+}
+
+.grid {
+	stroke: var(--border);
+	stroke-dasharray: 2 3;
+}
+
+.baseline {
+	stroke: var(--border-strong);
+}
+
+.axis {
+	fill: var(--text-muted);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+}
+
+.valueLabel {
+	fill: var(--text);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.bar {
+	fill: var(--accent);
+	transition: fill 0.1s;
+}
+
+.barHover {
+	fill: var(--accent-strong);
+}
+
+.tooltip {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	box-shadow: var(--shadow-hover);
+	font-size: 13px;
+	padding: 8px 10px;
+	pointer-events: none;
+	position: absolute;
+	top: 0;
+	transform: translateX(-50%);
+	white-space: nowrap;
+}
+
+.tooltipTitle {
+	font-weight: 700;
+}
+
+.tooltipNote {
+	color: var(--text-muted);
+	font-size: 12px;
+}

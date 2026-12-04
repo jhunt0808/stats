@@ -1,7 +1,10 @@
 import React from 'react';
+import { withTotalsFooter } from './utils/totals';
+import { rate } from './utils/format';
 
 const careerColumns = [
 	{
+		pinned: 'left',
 		name: 'Player',
 		sortable: true,
 		id: 'First',
@@ -124,7 +127,7 @@ const careerColumns = [
 		sortable: true,
 		center: true,
 		width: '70px',
-		format: (row) => (Math.abs(row.AVG * 100) / 100).toFixed(3),
+		format: (row) => rate(row.AVG),
 	},
 	{
 		name: 'OBP',
@@ -133,7 +136,7 @@ const careerColumns = [
 		sortable: true,
 		center: true,
 		width: '70px',
-		format: (row) => (Math.abs(row.OBP * 100) / 100).toFixed(3),
+		format: (row) => rate(row.OBP),
 	},
 	{
 		name: 'SLG',
@@ -142,7 +145,7 @@ const careerColumns = [
 		sortable: true,
 		center: true,
 		width: '70px',
-		format: (row) => (Math.abs(row.SLG * 100) / 100).toFixed(3),
+		format: (row) => rate(row.SLG),
 	},
 	{
 		name: 'OPS',
@@ -151,8 +154,8 @@ const careerColumns = [
 		sortable: true,
 		center: true,
 		width: '70px',
-		format: (row) => (Math.abs(row.OPS * 100) / 100).toFixed(3),
+		format: (row) => rate(row.OPS),
 	},
 ];
 
-export default careerColumns;
+export default withTotalsFooter(careerColumns);

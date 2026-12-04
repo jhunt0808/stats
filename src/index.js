@@ -2,13 +2,14 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
-import './index.css';
+import './styles/theme.scss';
+import './shared/tableTheme';
 import * as serviceWorker from './serviceWorker';
 
 createRoot(document.getElementById('root')).render(
 	<BrowserRouter>
 		<App />
-	</BrowserRouter>
+	</BrowserRouter>,
 );
 
 // If you want your app to work offline and load faster, you can change

@@ -1,0 +1,225 @@
+// Site-wide design tokens. Components read these CSS custom properties, so
+// light/dark mode is a single swap here. Dark mode follows the system setting
+// unless the header toggle has pinned one (data-theme on <html>).
+
+@mixin light-tokens {
+	--bg: #f3f5f8;
+	--surface: #ffffff;
+	--surface-2: #f7f9fb;
+	--surface-hover: #eef4fa;
+	--border: #e2e7ee;
+	--border-strong: #c9d2dd;
+	--text: #0e1b2b;
+	--text-muted: #5a6a7e;
+	--link: #0b6ea0;
+	--link-hover: #003459;
+	--accent: #0a93d3;
+	--accent-strong: #0778ad;
+	--accent-soft: rgba(10, 147, 211, 0.1);
+	--brand: #003459;
+	--header-bg: #00243f;
+	--header-text: #ffffff;
+	--header-muted: rgba(255, 255, 255, 0.7);
+	--win: #1f8a4c;
+	--loss: #b3402e;
+	--shadow: 0 1px 2px rgba(14, 27, 43, 0.05), 0 2px 8px rgba(14, 27, 43, 0.06);
+	--shadow-hover: 0 4px 16px rgba(14, 27, 43, 0.12);
+	color-scheme: light;
+}
+
+@mixin dark-tokens {
+	--bg: #0a1118;
+	--surface: #111b25;
+	--surface-2: #15212d;
+	--surface-hover: #1a2a3a;
+	--border: #22313f;
+	--border-strong: #33475a;
+	--text: #e6edf4;
+	--text-muted: #93a3b5;
+	--link: #5cc3f3;
+	--link-hover: #9bdbf8;
+	--accent: #2aa9e6;
+	--accent-strong: #5cc3f3;
+	--accent-soft: rgba(42, 169, 230, 0.14);
+	--brand: #5cc3f3;
+	--header-bg: #060c12;
+	--header-text: #e6edf4;
+	--header-muted: rgba(230, 237, 244, 0.65);
+	--win: #4cc27f;
+	--loss: #ef7a66;
+	--shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+	--shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.5);
+	color-scheme: dark;
+}
+
+:root {
+	@include light-tokens;
+	--radius: 12px;
+	--radius-sm: 8px;
+	--content-width: 1280px;
+	--font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		@include dark-tokens;
+	}
+}
+
+:root[data-theme='dark'] {
+	@include dark-tokens;
+}
+
+html,
+body {
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font);
+	margin: 0;
+}
+
+a {
+	color: var(--link);
+	text-decoration: none;
+
+	&:hover {
+		color: var(--link-hover);
+		text-decoration: underline;
+	}
+}
+
+// Page heading used at the top of every page.
+.page-header {
+	padding: 8px 0 20px;
+
+	h1 {
+		font-size: 28px;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		margin: 0;
+		padding: 0;
+	}
+
+	.page-subtitle {
+		color: var(--text-muted);
+		font-size: 15px;
+		margin-top: 4px;
+	}
+}
+
+.section-title {
+	color: var(--text-muted);
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	margin: 0;
+	padding: 0 0 10px;
+	text-transform: uppercase;
+}
+
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+
+// Card around a stats table and its synced totals row.
+.table-card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	overflow: hidden;
+}
+
+// ---- Tables (react-data-table-component v8) ----
+
+// v8 ignores the headCells/cells padding in customStyles, so every table's
+// 10px cell padding is set here.
+.rdt_cellBase.rdt_cellBase {
+	padding-left: 10px;
+	padding-right: 10px;
+}
+
+.table-card {
+	font-variant-numeric: tabular-nums;
+
+	.rdt_TableCol {
+		color: var(--text-muted);
+		font-size: 12px;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+	}
+
+	.rdt_TableCell a {
+		color: var(--text);
+		font-weight: 500;
+
+		&:hover {
+			color: var(--link);
+		}
+	}
+
+	// Fixed-header tables scroll inside the card; keep them clear of the
+	// sticky site header.
+	.rdt_responsiveWrapperFixed {
+		max-height: calc(100vh - 84px) !important;
+	}
+
+	// Totals footer row (see withTotalsFooter), pinned to the bottom of the
+	// table's scroll area so it stays visible.
+	.rdt_footer {
+		bottom: 0;
+		position: sticky;
+		z-index: 1;
+	}
+
+	.rdt_footerRow {
+		border-top: 2px solid var(--border-strong);
+	}
+
+	.rdt_footerCell {
+		background: var(--surface-2);
+		font-weight: 700;
+	}
+}
+
+.tag {
+	background: var(--accent-soft);
+	border-radius: 999px;
+	color: var(--accent-strong);
+	display: inline-block;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1;
+	padding: 4px 8px;
+	white-space: nowrap;
+}
+
+.stat-tile {
+	padding: 14px 16px;
+
+	.stat-tile-label {
+		color: var(--text-muted);
+		font-size: 12px;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.stat-tile-value {
+		font-size: 28px;
+		font-variant-numeric: tabular-nums;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+		margin-top: 4px;
+	}
+
+	.stat-tile-note {
+		color: var(--text-muted);
+		font-size: 12px;
+		margin-top: 2px;
+	}
+}

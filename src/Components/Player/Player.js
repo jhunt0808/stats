@@ -7,10 +7,14 @@ import sessionsArray from '../../Data/Sessions';
 import yearOptions from '../../Data/YearOptions';
 import yearsArray from '../../Data/Years';
 import columns from './Columns';
-import Totals from './Totals';
 import Filter from '../Filter/Filter';
-import { ScrollSync, ScrollSyncPane } from 'react-scroll-sync';
 import styles from './player.module.scss';
+import teamStyles from '../Team/team.module.scss';
+import PageHeader from '../../shared/PageHeader';
+import StatTile from '../../shared/StatTile';
+import SeasonChart from './SeasonChart';
+import calcTotals from '../../utils/totals';
+import { rate } from '../../utils/format';
 
 const customStyles = {
 	headCells: {
@@ -32,7 +36,6 @@ const Player = (playerId) => {
 	const [sessions, setSessions] = useState(sessionsArray);
 	const [years, setYears] = useState(yearsArray);
 	let filteredPlayers = [];
-	let totalsData = [];
 	let name = '';
 	let player = [];
 	const filteredPlayersFunc = () => {
@@ -40,10 +43,7 @@ const Player = (playerId) => {
 			.filter((player) => player.PlayerId === playerId.playerId)
 			.filter((team) => years.includes(team.Year))
 			.filter((team) => sessions.includes(team.Session));
-		totalsData = [filteredPlayers];
-		player = playersData.filter(
-			(player) => player.value === playerId.playerId
-		);
+		player = playersData.filter((player) => player.value === playerId.playerId);
 		name = [player[0].label];
 	};
 
@@ -126,31 +126,69 @@ const Player = (playerId) => {
 		);
 	}, []);
 
+	const allSeasons = statsData.filter(
+		(row) => row.PlayerId === playerId.playerId,
+	);
+	const career = allSeasons.length ? calcTotals(allSeasons) : null;
+	const seasonYears = allSeasons.map((row) => Number(row.Year));
+	const teams = [
+		...new Set(
+			allSeasons.map((row) =>
+				row.Session.startsWith('Scared Hitless')
+					? 'Scared Hitless'
+					: row.Session,
+			),
+		),
+	];
+	const span =
+		Math.min(...seasonYears) === Math.max(...seasonYears)
+			? Math.min(...seasonYears)
+			: `${Math.min(...seasonYears)}–${Math.max(...seasonYears)}`;
+
 	return (
 		<div className={styles.playerWrapper}>
-			<ScrollSync>
-				<div>
-					<ScrollSyncPane>
-						<DataTable
-							title={`Career Stats for ${name}`}
-							columns={columns}
-							data={filteredPlayers}
-							fixedHeader={true}
-							responsive
-							subHeader={subHeaderComponentMemo}
-							dense={true}
-							striped={true}
-							highlightOnHover={true}
-							defaultSortFieldId='AB'
-							defaultSortAsc={false}
-							customStyles={customStyles}
-						/>
-					</ScrollSyncPane>
-					<ScrollSyncPane>
-						<Totals data={totalsData} columns={columns} />
-					</ScrollSyncPane>
-				</div>
-			</ScrollSync>
+			<PageHeader
+				title={name}
+				subtitle={
+					career &&
+					`${teams.join(' & ')} · ${span} · ${allSeasons.length} ${
+						allSeasons.length === 1 ? 'season' : 'seasons'
+					}`
+				}
+			/>
+			{career && (
+				<>
+					<h2 className='section-title'>Career</h2>
+					<div className={teamStyles.statTiles}>
+						<StatTile label='AVG' value={rate(career.AVG)} />
+						<StatTile label='OPS' value={rate(career.OPS)} />
+						<StatTile label='Hits' value={career.Hits} />
+						<StatTile label='HR' value={career.HR} />
+						<StatTile label='RBI' value={career.RBI} />
+						<StatTile label='Runs' value={career.R} />
+					</div>
+					<SeasonChart rows={allSeasons} />
+				</>
+			)}
+			<h2 className='section-title'>Seasons</h2>
+			<div className='table-card'>
+				<DataTable
+					showFooter
+					theme='stats'
+					noHeader={true}
+					columns={columns}
+					data={filteredPlayers}
+					fixedHeader={true}
+					responsive
+					subHeader={subHeaderComponentMemo}
+					dense={true}
+					striped={true}
+					highlightOnHover={true}
+					defaultSortFieldId='AB'
+					defaultSortAsc={false}
+					customStyles={customStyles}
+				/>
+			</div>
 		</div>
 	);
 };
