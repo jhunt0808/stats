@@ -268,10 +268,6 @@ const playersDropdown = [
 		label: 'Ross Politte',
 	},
 	{
-		value: 68,
-		label: 'Matt ',
-	},
-	{
 		value: 69,
 		label: 'Jeff Schuchardt',
 	},
@@ -426,6 +422,10 @@ const playersDropdown = [
 	{
 		value: 107,
 		label: 'Marc ',
+	},
+	{
+		value: 108,
+		label: 'Max ',
 	},
 ];
 

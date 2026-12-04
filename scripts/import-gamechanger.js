@@ -168,18 +168,22 @@ function main() {
 
 	const sessions = new Set(seasons.map((s) => s.session));
 	const replacing = (r) => r.Year === year && sessions.has(r.Session);
-	const keptStats = stats.value.filter((r) => !replacing(r));
 	const keptTeams = teamStats.value.filter((r) => !replacing(r));
 
 	const errors = [];
-	const newStats = [];
-	const newTeams = [];
-	let nextId = Math.max(0, ...keptStats.map((r) => r.id)) + 1;
+	const statsBySession = {};
+	const teamBySession = {};
+	let nextId = Math.max(0, ...stats.value.map((r) => r.id)) + 1;
 
 	for (const season of seasons) {
 		const teamId = Number(season.teamId);
 		const clash = keptTeams.find((t) => t.id === teamId);
 		if (clash) errors.push(`teamId ${teamId} is already used by ${clash.Year} ${clash.Session}`);
+
+		// Rows already on the site for this session: reuse their ids and order so a re-import only
+		// shows what actually changed.
+		const existing = stats.value.filter((r) => r.Year === year && r.Session === season.session);
+		const newStats = (statsBySession[season.session] = []);
 
 		const { players, skipped, totals } = readExport(path.join(yearDir, season.file));
 		if (skipped.length) console.log(`${year} ${season.session}: skipped (0 GP, 0 PA): ${skipped.join(', ')}`);
@@ -194,13 +198,28 @@ function main() {
 				errors.push(`${season.file}: player id ${playerId} ("${p.name}") is not in src/Data/players.js`);
 				continue;
 			}
+			if (newStats.some((r) => r.PlayerId === playerId)) {
+				errors.push(`${season.file}: player id ${playerId} is used for more than one name`);
+				continue;
+			}
 			const [First, ...rest] = label.trim().split(' ');
 			const { name, ...line } = p;
-			newStats.push({ id: nextId++, Year: year, Session: season.session, teamId, PlayerId: playerId, First, Last: rest.join(' '), ...line });
+			const old = existing.find((r) => r.PlayerId === playerId);
+			newStats.push({ id: old ? old.id : nextId++, Year: year, Session: season.session, teamId, PlayerId: playerId, First, Last: rest.join(' '), ...line });
+		}
+		const position = (r) => {
+			const i = existing.findIndex((e) => e.PlayerId === r.PlayerId);
+			return i === -1 ? Infinity : i;
+		};
+		newStats.sort((a, b) => position(a) - position(b)); // stable: new players stay in export order, after existing ones
+		for (const r of existing) {
+			if (!newStats.some((n) => n.PlayerId === r.PlayerId)) {
+				console.log(`${year} ${season.session}: removing ${r.First} ${r.Last} (${r.PlayerId}), not in the export`);
+			}
 		}
 
 		// Same key order as the existing teamStats.js entries.
-		newTeams.push({
+		teamBySession[season.session] = {
 			id: teamId,
 			AB: totals.AB,
 			BARISP: totals.BARISP,
@@ -226,8 +245,9 @@ function main() {
 			OBP: totals.OBP,
 			SLG: totals.SLG,
 			OPS: totals.OPS,
-		});
-		console.log(`${year} ${season.session}: ${players.length} players, team ${teamId} (${season.wins}-${season.losses})`);
+		};
+		const action = existing.length ? `replacing ${existing.length} existing rows` : 'new';
+		console.log(`${year} ${season.session}: ${players.length} players (${action}), team ${teamId} (${season.wins}-${season.losses})`);
 	}
 
 	if (errors.length) {
@@ -235,10 +255,25 @@ function main() {
 		process.exit(1);
 	}
 
-	writeDataModule(STATS_FILE, stats.name, [...keptStats, ...newStats]);
-	writeDataModule(TEAM_STATS_FILE, teamStats.name, [...keptTeams, ...newTeams]);
-	const replaced = stats.value.length - keptStats.length;
-	console.log(`\nWrote ${newStats.length} player rows${replaced ? ` (replacing ${replaced})` : ''} and ${newTeams.length} team rows.`);
+	writeDataModule(STATS_FILE, stats.name, spliceSessions(stats.value, year, statsBySession, (rows) => rows));
+	writeDataModule(TEAM_STATS_FILE, teamStats.name, spliceSessions(teamStats.value, year, teamBySession, (row) => [row]));
+	const count = Object.values(statsBySession).reduce((n, rows) => n + rows.length, 0);
+	console.log(`\nWrote ${count} player rows and ${Object.keys(teamBySession).length} team rows.`);
+}
+
+// Put each session's new rows where that session's old rows were; sessions not on the site yet go at the end.
+function spliceSessions(rows, year, bySession, toRows) {
+	const out = [];
+	const placed = new Set();
+	for (const r of rows) {
+		if (r.Year !== year || !(r.Session in bySession)) out.push(r);
+		else if (!placed.has(r.Session)) {
+			placed.add(r.Session);
+			out.push(...toRows(bySession[r.Session]));
+		}
+	}
+	for (const session of Object.keys(bySession)) if (!placed.has(session)) out.push(...toRows(bySession[session]));
+	return out;
 }
 
 if (require.main === module) main();
