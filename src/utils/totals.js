@@ -1,5 +1,8 @@
-const calcTotals = (playersStats) => {
-	const totals = playersStats;
+// Sums counting stats over rows and recomputes the rate stats from the sums.
+export const sumStats = (rows) => {
+	const totals = rows;
+	let wins = 0;
+	let loses = 0;
 
 	let pa = 0;
 	let ab = 0;
@@ -23,6 +26,8 @@ const calcTotals = (playersStats) => {
 	let twooutrbi = 0;
 
 	for (var i = 0; i < totals.length; i++) {
+		wins += totals[i].WINS || 0;
+		loses += totals[i].LOSES || 0;
 		pa += totals[i].PA;
 		ab += totals[i].AB;
 		hits += totals[i].Hits;
@@ -40,7 +45,7 @@ const calcTotals = (playersStats) => {
 		lob += totals[i].LOB;
 		twooutrbi += totals[i].TWOOUTRBI;
 	}
-	barisp = barisp / i;
+	barisp = i ? barisp / i : 0;
 
 	// if ab = 0, 0
 	// hits / ab
@@ -69,13 +74,9 @@ const calcTotals = (playersStats) => {
 	// obp + slg
 	ops = obp + slg;
 
-	let totalsData = {
-		id: totals[0].PlayerId,
-		PlayerId: totals[0].PlayerId,
-		Year: '',
-		Session: '',
-		First: totals[0].First,
-		Last: totals[0].Last,
+	return {
+		WINS: wins,
+		LOSES: loses,
 		PA: pa,
 		AB: ab,
 		Hits: hits,
@@ -97,8 +98,30 @@ const calcTotals = (playersStats) => {
 		LOB: lob,
 		TWOOUTRBI: twooutrbi,
 	};
-
-	return totalsData;
 };
+
+// A player's career line: their summed stats plus name and id.
+const calcTotals = (playersStats) => ({
+	id: playersStats[0].PlayerId,
+	PlayerId: playersStats[0].PlayerId,
+	Year: '',
+	Session: '',
+	First: playersStats[0].First,
+	Last: playersStats[0].Last,
+	...sumStats(playersStats),
+});
+
+// Adds a totals footer row (over the table's current rows) to a column list.
+// The first column reads "Totals"; team/year columns stay blank.
+export const withTotalsFooter = (columns) =>
+	columns.map((col, i) => ({
+		...col,
+		footer: (rows) => {
+			if (i === 0) return 'Totals';
+			if (['Session', 'Year'].includes(col.id)) return '';
+			const totals = sumStats(rows);
+			return col.format ? col.format(totals) : col.selector(totals);
+		},
+	}));
 
 export default calcTotals;

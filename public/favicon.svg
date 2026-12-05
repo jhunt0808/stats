@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Softball: yellow ball, bold red seams so it reads at 16px. -->
+  <circle cx="32" cy="32" r="29" fill="#f2c230" stroke="#00243f" stroke-width="3"/>
+  <path d="M19 8.5 C29 20 29 44 19 55.5 M45 8.5 C35 20 35 44 45 55.5"
+        fill="none" stroke="#c8312a" stroke-width="4" stroke-linecap="round"/>
+</svg>

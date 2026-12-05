@@ -1,27 +1,112 @@
-@import '../../colors.scss';
-
 .header {
-	background: $primary;
-	color: $white;
+	background: var(--header-bg);
+	color: var(--header-text);
+	position: sticky;
+	top: 0;
+	z-index: 20;
+
+	// Jersey trim: a solid gold line with a thin blue line under it.
+	&::after {
+		background: var(--gold);
+		box-shadow: 0 2px 0 var(--accent);
+		content: '';
+		display: block;
+		height: 3px;
+	}
+}
+
+.inner {
+	align-items: center;
 	display: flex;
-	flex-direction: row;
-	font-size: 18px;
-	justify-content: space-between;
-	padding: 16px;
-	//width: 100%;
+	gap: 24px;
+	height: 60px;
+	margin: 0 auto;
+	max-width: var(--content-width);
+	padding: 0 16px;
+}
 
-	.logo {
-		a {
-			color: $white;
-			text-decoration: none;
+.brand {
+	align-items: center;
+	color: var(--header-text);
+	display: flex;
+	font-family: var(--font-display);
+	font-size: 26px;
+	font-style: italic;
+	font-weight: 800;
+	gap: 10px;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	white-space: nowrap;
 
-			&:hover {
-				color: $white;
-			}
-		}
+	&:hover {
+		color: var(--header-text);
+		text-decoration: none;
+	}
+}
+
+.brandIcon {
+	color: var(--gold);
+	font-size: 22px;
+}
+
+.nav {
+	display: none;
+	gap: 4px;
+
+	@media (min-width: 1000px) {
+		display: flex;
+	}
+}
+
+.navLink {
+	border-bottom: 3px solid transparent;
+	color: var(--header-muted);
+	font-family: var(--font-display);
+	font-size: 17px;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	padding: 6px 10px 4px;
+	text-transform: uppercase;
+	white-space: nowrap;
+
+	&:hover {
+		color: var(--header-text);
+		text-decoration: none;
 	}
 
-	.menuIcon {
-		cursor: pointer;
+	&:global(.active) {
+		border-bottom-color: var(--gold);
+		color: var(--header-text);
+	}
+}
+
+.actions {
+	align-items: center;
+	display: flex;
+	gap: 4px;
+	margin-left: auto;
+}
+
+.iconButton {
+	align-items: center;
+	background: transparent;
+	border: none;
+	border-radius: 8px;
+	color: var(--header-text);
+	cursor: pointer;
+	display: flex;
+	font-size: 17px;
+	height: 38px;
+	justify-content: center;
+	width: 38px;
+
+	&:hover {
+		background: rgba(255, 255, 255, 0.1);
+	}
+}
+
+.menuButton {
+	@media (min-width: 1000px) {
+		display: none;
 	}
 }

@@ -1,42 +1,352 @@
-@import '../../variables.scss';
-@import '../../colors.scss';
+// Dark "outfield scoreboard" banner at the top of the home page.
+.scoreboard {
+	background: linear-gradient(180deg, var(--scoreboard-2), var(--scoreboard));
+	border-radius: var(--radius);
+	box-shadow: var(--shadow-hover);
+	color: #fff;
+	margin-bottom: 28px;
+	overflow: hidden;
+	padding: 28px 20px 20px;
+	position: relative;
 
-.homeWrapper {
-	align-items: center;
+	@media (min-width: 768px) {
+		padding: 36px 32px 28px;
+	}
+
+	// Gold trim along the bottom edge.
+	&::after {
+		background: var(--stripe);
+		bottom: 0;
+		content: '';
+		height: 6px;
+		left: 0;
+		position: absolute;
+		right: 0;
+	}
+}
+
+.ball {
+	height: 220px;
+	opacity: 0.18;
+	position: absolute;
+	right: -40px;
+	top: -50px;
+	transform: rotate(-20deg);
+	width: 220px;
+
+	@media (min-width: 768px) {
+		height: 300px;
+		opacity: 0.22;
+		right: -20px;
+		top: -70px;
+		width: 300px;
+	}
+}
+
+.hero {
+	position: relative;
+
+	h1 {
+		font-family: var(--font-display);
+		font-size: 52px;
+		font-style: italic;
+		font-weight: 800;
+		letter-spacing: 0.01em;
+		line-height: 0.95;
+		margin: 0;
+		text-transform: uppercase;
+
+		@media (min-width: 768px) {
+			font-size: 76px;
+		}
+	}
+
+	p {
+		color: rgba(255, 255, 255, 0.75);
+		font-size: 17px;
+		margin: 10px 0 0;
+	}
+}
+
+.kicker {
+	color: var(--gold);
+	font-family: var(--font-display);
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	margin-bottom: 4px;
+	text-transform: uppercase;
+}
+
+.board {
+	display: grid;
+	gap: 8px;
+	grid-template-columns: repeat(2, 1fr);
+	margin: 24px 0 8px;
+	position: relative;
+
+	@media (max-width: 767px) {
+		> :last-child:nth-child(odd) {
+			grid-column: 1 / -1;
+		}
+	}
+
+	@media (min-width: 768px) {
+		grid-template-columns: repeat(5, 1fr);
+	}
+}
+
+// One scoreboard panel: label over a big number.
+.cell {
+	background: rgba(0, 0, 0, 0.35);
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	border-radius: 6px;
+	padding: 10px 12px;
+	text-align: center;
+
+	dt {
+		color: rgba(255, 255, 255, 0.65);
+		font-family: var(--font-display);
+		font-size: 14px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	dd {
+		color: var(--gold);
+		font-family: var(--font-display);
+		font-size: 40px;
+		font-variant-numeric: tabular-nums;
+		font-weight: 800;
+		line-height: 1.1;
+		margin: 2px 0 0;
+	}
+}
+
+.teams {
+	display: grid;
+	gap: 16px;
+	padding-bottom: 32px;
+
+	@media (min-width: 900px) {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+.teamCard {
+	border-top: 5px solid var(--accent);
 	display: flex;
 	flex-direction: column;
-	min-height: calc(100vh - 220px);
-	justify-content: center;
+	padding: 20px;
+}
 
-	.heading {
-		font-size: 34px;
-		font-weight: bold;
-		padding: 20px;
-		text-align: center;
+.teamCardHeader {
+	align-items: flex-start;
+	display: flex;
+	gap: 16px;
+	justify-content: space-between;
+}
 
-		@media (min-width: $breakpoint-mobile) {
-			font-size: 20px;
-		}
+.teamName {
+	font-family: var(--font-display);
+	font-size: 26px;
+	font-style: italic;
+	font-weight: 800;
+	line-height: 1;
+	margin: 0;
+	text-transform: uppercase;
+
+	@media (min-width: 480px) {
+		font-size: 32px;
 	}
 
-	.teamWrapper {
+	a {
+		color: var(--text);
+	}
+}
+
+.teamMeta {
+	color: var(--text-muted);
+	font-size: 14px;
+	margin-top: 2px;
+}
+
+.record {
+	text-align: right;
+}
+
+.recordValue {
+	font-family: var(--font-display);
+	font-size: 30px;
+	font-style: italic;
+	font-variant-numeric: tabular-nums;
+	font-weight: 800;
+	line-height: 1;
+	white-space: nowrap;
+
+	@media (min-width: 480px) {
+		font-size: 36px;
+	}
+}
+
+.recordLabel {
+	color: var(--text-muted);
+	font-size: 12px;
+}
+
+.latest {
+	align-items: center;
+	background: var(--surface-2);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	color: var(--text);
+	display: flex;
+	gap: 10px;
+	margin: 16px 0;
+	padding: 10px 14px;
+
+	&:hover {
+		border-color: var(--accent);
+		color: var(--text);
+		text-decoration: none;
+	}
+}
+
+.latestLabel {
+	color: var(--text-muted);
+	font-size: 13px;
+}
+
+.latestSeason {
+	flex: 1;
+	font-weight: 600;
+}
+
+.winningRecord,
+.losingRecord {
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+}
+
+.winningRecord {
+	color: var(--win);
+}
+
+.losingRecord {
+	color: var(--loss);
+}
+
+.leadersLabel {
+	color: var(--text-muted);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	padding-bottom: 4px;
+	text-transform: uppercase;
+}
+
+.leaders {
+	list-style: none;
+	margin: 0 0 16px;
+	padding: 0;
+
+	li {
 		align-items: center;
+		border-top: 1px solid var(--border);
 		display: flex;
-		flex-direction: column;
-		justify-content: center;
+		gap: 12px;
+		padding: 8px 0;
 
-		@media (min-width: $breakpoint-mobile) {
-			flex-direction: row;
+		&:first-child {
+			border-top: none;
+		}
+
+		a {
+			color: var(--text);
+			flex: 1;
+			font-weight: 500;
+
+			&:hover {
+				color: var(--link);
+			}
 		}
 	}
+}
 
-	.team {
-		font-size: 20px;
-		font-weight: bold;
-		padding: 16px;
+.leaderStat {
+	color: var(--text-muted);
+	font-size: 12px;
+	font-weight: 700;
+	width: 36px;
+}
 
-		@media (min-width: $breakpoint-mobile) {
-			padding: 30px;
-		}
+.leaderValue {
+	font-family: var(--font-display);
+	font-size: 20px;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+}
+
+.cardLink {
+	font-weight: 600;
+	margin-top: auto;
+}
+
+.explore {
+	display: grid;
+	gap: 12px;
+	grid-template-columns: 1fr;
+
+	@media (min-width: 600px) {
+		grid-template-columns: repeat(2, 1fr);
 	}
+
+	@media (min-width: 1100px) {
+		grid-template-columns: repeat(4, 1fr);
+	}
+}
+
+.exploreCard {
+	align-items: flex-start;
+	color: var(--text);
+	display: flex;
+	gap: 14px;
+	padding: 16px;
+	transition: box-shadow 0.15s, border-color 0.15s;
+
+	&:hover {
+		border-color: var(--accent);
+		box-shadow: var(--shadow-hover);
+		color: var(--text);
+		text-decoration: none;
+	}
+}
+
+.exploreIcon {
+	align-items: center;
+	background: var(--accent-soft);
+	border-radius: 10px;
+	color: var(--accent-strong);
+	display: flex;
+	flex: none;
+	height: 40px;
+	justify-content: center;
+	width: 40px;
+}
+
+.exploreTitle {
+	display: block;
+	font-family: var(--font-display);
+	font-size: 19px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.exploreText {
+	color: var(--text-muted);
+	display: block;
+	font-size: 14px;
+	margin-top: 2px;
 }

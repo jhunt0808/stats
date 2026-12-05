@@ -25,11 +25,17 @@ This is still a Create React App (react-scripts 5) project, and CRA is no longer
 
 Moving off CRA (e.g. to Vite) would remove the need for all of these pins.
 
+## Styling
+
+Colors, spacing and light/dark mode come from CSS custom properties in `src/styles/theme.scss` (`--surface`, `--text`, `--accent`, …). Use those variables, not hard-coded colors, so dark mode keeps working. Dark mode follows the system setting unless the header toggle saved a choice in `localStorage`.
+
 ## react-data-table-component v8 quirks
 
 - Column `selector` must be a function (`(row) => row.AB`), and each column has an `id` so `defaultSortFieldId` can find it.
 - Filter bars go in the `subHeader` prop (there is no `subHeaderComponent`).
-- v8 ignores the `headCells`/`cells` padding in `customStyles`. The 10px cell padding every table uses is set globally in `src/index.css` instead.
+- v8 ignores the `headCells`/`cells` padding in `customStyles`. The 10px cell padding every table uses is set globally in `src/styles/theme.scss` instead.
+- Every table passes `theme='stats'` (registered in `src/shared/tableTheme.js`), which maps the table's colors to the site's CSS variables so light/dark mode works. Wrap tables in `<div className='table-card'>`.
+- Totals rows are the table's own footer (`showFooter`, with columns wrapped in `withTotalsFooter` from `src/utils/totals.js`), so they scroll with the table. The first column of each column list is `pinned: 'left'`.
 - `customStyles` keys must be camelCase (`alignItems`, not `'align-items'`); v8 applies them as inline styles.
-- The sticky header row sits at `z-index: 1`, so react-select menus use `src/shared/selectStyles.js` (menu `zIndex: 10`) to open on top of it. Use it for any new `<Select>`.
+- The sticky header row sits at `z-index: 1`, so react-select menus use `src/shared/selectStyles.js` (menu `zIndex: 10`, plus theme colors) to open on top of it. Use it for any new `<Select>`.
 - The sort icon is wider than v6's, so very narrow columns (≤ 60px) truncate their headings.

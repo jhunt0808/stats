@@ -1,135 +1,55 @@
 import React from 'react';
 import fields from '../../Data/performanceFields';
+import { rate, seasonLabel, sessionAbbr } from '../../utils/format';
 import styles from './topPerformers.module.scss';
 
-const TopPerformers = (props) => {
-	const paramValue = props.param;
-	let criteria;
-	let sorted = [];
-	const sortPlayers = () => {
-		switch (paramValue) {
-			case fields.AVG:
-				if (!props.teamPage) {
-					criteria = 'min. 20 AB';
-				}
-				return (sorted = props.filteredPlayers.sort(
-					(a, b) => b.AVG - a.AVG
-				));
-			case fields.HR:
-				return (sorted = props.filteredPlayers.sort(
-					(a, b) => b.HR - a.HR
-				));
-			case fields.RBI:
-				return (sorted = props.filteredPlayers.sort(
-					(a, b) => b.RBI - a.RBI
-				));
-			case fields.Hits:
-				return (sorted = props.filteredPlayers.sort(
-					(a, b) => b.Hits - a.Hits
-				));
-			default:
-				return 0;
-		}
-	};
+const MIN_AB_FOR_AVG = 20;
 
-	sortPlayers();
+// A leaderboard card: the top five rows of filteredPlayers for one stat.
+// teamPage lists team seasons (Team Stats page) instead of players.
+const TopPerformers = ({ filteredPlayers, param, teamPage }) => {
+	const isAvg = param === fields.AVG;
+	const criteria = isAvg && !teamPage ? `min. ${MIN_AB_FOR_AVG} AB` : null;
 
-	const session = (session) => {
-		switch (session) {
-			case 'Journey 2':
-				return 'J2';
-			case 'Scared Hitless - 1':
-				return 'SH-1';
-			case 'Scared Hitless - 2':
-				return 'SH-2';
-			case 'Scared Hitless - 3':
-				return 'SH-3';
-			default:
-				return '';
-		}
-	};
-
-	const hasMinTwentyAB = (player) => {
-		switch (paramValue) {
-			case fields.AVG:
-				return player.AB > 19;
-			case fields.HR:
-				return player;
-			case fields.RBI:
-				return player;
-			case fields.Hits:
-				return player;
-			default:
-				return 0;
-		}
-	};
-
-	const sliced = sorted
-		.filter(hasMinTwentyAB)
-		.slice(0, 5)
-		.map((player) => {
-			let value;
-
-			switch (paramValue) {
-				case fields.AVG:
-					value = (Math.abs(player.AVG * 100) / 100).toFixed(3);
-					break;
-				case fields.HR:
-					if (player.HR > 0) {
-						value = player.HR;
-					}
-					break;
-				case fields.RBI:
-					value = player.RBI;
-					break;
-				case fields.Hits:
-					value = player.Hits;
-					break;
-				default:
-					return 0;
-			}
-
-			return value > 0 ? (
-				<div
-					className={styles.leaders}
-					key={`${player.id}+${paramValue}`}
-				>
-					<div>
-						{props.teamPage === true ? (
-							<div>
-								<a
-									href={`teams/${player.Session}/${player.id}`}
-								>
-									{session(player.Session)} - {player.Year}
-								</a>
-							</div>
-						) : (
-							<div>
-								<a
-									href={`/player/${player.PlayerId}/${player.First}-${player.Last}`}
-								>
-									{player.First} {player.Last}
-								</a>{' '}
-								{player.session && (
-									<span className={styles.sessionYear}>
-										{session(player.Session)} -{' '}
-										{player.Year}
-									</span>
-								)}
-							</div>
-						)}
-					</div>
-					<div className={styles.value}>{value}</div>
-				</div>
-			) : null;
-		});
+	const leaders = [...filteredPlayers]
+		.filter((row) => !isAvg || teamPage || row.AB >= MIN_AB_FOR_AVG)
+		.filter((row) => row[param] > 0)
+		.sort((a, b) => b[param] - a[param])
+		.slice(0, 5);
 
 	return (
-		<div className={styles.topPerformer}>
+		<div className={`card ${styles.topPerformer}`}>
 			<div className={styles.category}>
-				{paramValue} {criteria && <span>({criteria})</span>}
+				<span className={styles.stat}>{param}</span>
+				{criteria && <span className={styles.criteria}>{criteria}</span>}
 			</div>
-			{sliced}
+			<ol className={styles.list}>
+				{leaders.map((row, i) => (
+					<li key={`${row.id}-${param}`} className={styles.leader}>
+						<span className={styles.rank}>{i + 1}</span>
+						<span className={styles.who}>
+							{teamPage ? (
+								<a href={`/teams/${row.Session}/${row.id}`}>
+									{sessionAbbr(row.Session)} · {row.Year}
+								</a>
+							) : (
+								<>
+									<a href={`/player/${row.PlayerId}/${row.First}-${row.Last}`}>
+										{row.First} {row.Last}
+									</a>
+									{row.Session && (
+										<span className={styles.season}>{seasonLabel(row)}</span>
+									)}
+								</>
+							)}
+						</span>
+						<span className={styles.value}>
+							{isAvg ? rate(row[param]) : row[param]}
+						</span>
+					</li>
+				))}
+				{leaders.length === 0 && <li className={styles.empty}>No data</li>}
+			</ol>
 		</div>
 	);
 };

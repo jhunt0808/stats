@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PageHeader from '../../shared/PageHeader';
 import DataTable from 'react-data-table-component';
 import Filter from '../Filter/Filter';
 import teamColumns from './TeamColumns';
@@ -6,8 +7,6 @@ import sessionOptions from '../../Data/SessionOptions';
 import sessionsArray from '../../Data/Sessions';
 import yearOptions from '../../Data/YearOptions';
 import yearsArray from '../../Data/Years';
-import Totals from './Totals';
-import { ScrollSync, ScrollSyncPane } from 'react-scroll-sync';
 import TopPerformers from '../TopPerformers/TopPerformers';
 import teamStats from '../../Data/teamStats';
 import fields from '../../Data/performanceFields';
@@ -33,14 +32,11 @@ const TeamsStats = () => {
 	const [sessions, setSessions] = useState(sessionsArray);
 	const [years, setYears] = useState(yearsArray);
 	let filteredPlayers = [];
-	let totalsData = [];
 
 	const filteredPlayersFunc = () => {
 		filteredPlayers = teamStats
 			.filter((team) => years.includes(team.Year))
 			.filter((team) => sessions.includes(team.Session));
-
-		totalsData = [filteredPlayers];
 	};
 
 	filteredPlayersFunc();
@@ -124,12 +120,13 @@ const TeamsStats = () => {
 
 	return (
 		<div>
-			<div>
-				<h2>Teams Stats</h2>
-			</div>
+			<PageHeader
+				title='Team Stats'
+				subtitle='Session-by-session totals for every team.'
+			/>
 			<div className={styles.teamInfo}>
 				<div className={styles.teamLeaders}>
-					<h3>Leaders</h3>
+					<h2 className='section-title'>Best sessions</h2>
 					<div className={styles.topPerformersWrapper}>
 						<TopPerformers
 							filteredPlayers={filteredPlayers}
@@ -157,30 +154,25 @@ const TeamsStats = () => {
 				</div>
 			</div>
 
-			<ScrollSync>
-				<div>
-					<ScrollSyncPane>
-						<DataTable
-							columns={teamColumns}
-							data={filteredPlayers}
-							responsive
-							fixedHeader={true}
-							subHeader={subHeaderComponentMemo}
-							dense={true}
-							persistTableHead
-							striped={true}
-							highlightOnHover={true}
-							customStyles={customStyles}
-							defaultSortFieldId='AB'
-							defaultSortAsc={false}
-							noHeader={true}
-						/>
-					</ScrollSyncPane>
-					<ScrollSyncPane>
-						<Totals data={totalsData} />
-					</ScrollSyncPane>
-				</div>
-			</ScrollSync>
+			<div className='table-card'>
+				<DataTable
+					showFooter
+					theme='stats'
+					columns={teamColumns}
+					data={filteredPlayers}
+					responsive
+					fixedHeader={true}
+					subHeader={subHeaderComponentMemo}
+					dense={true}
+					persistTableHead
+					striped={true}
+					highlightOnHover={true}
+					customStyles={customStyles}
+					defaultSortFieldId='AB'
+					defaultSortAsc={false}
+					noHeader={true}
+				/>
+			</div>
 		</div>
 	);
 };

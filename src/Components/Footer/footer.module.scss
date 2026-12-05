@@ -1,23 +1,16 @@
-@import '../../colors.scss';
-
 .footer {
-	background-color: $dark;
-	color: $white;
-	font-size: 1em;
-	min-height: 50px;
-	margin-top: 50px;
-	padding: 24px;
-	width: 100%;
+	border-top: 1px solid var(--border);
+	color: var(--text-muted);
+	font-size: 14px;
+	margin-top: 48px;
+}
 
-	.footerText {
-		margin-bottom: 8px;
-	}
-
-	a.footerLink {
-		color: darken($color: $white, $amount: 10%);
-
-		&:hover {
-			color: $white;
-		}
-	}
+.inner {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	justify-content: space-between;
+	margin: 0 auto;
+	max-width: var(--content-width);
+	padding: 24px 16px;
 }
