@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import useProgressiveRows from '../../shared/useProgressiveRows';
 import PageHeader from '../../shared/PageHeader';
 import DataTable from 'react-data-table-component';
 import statsData from '../../Data/stats';
@@ -39,6 +40,10 @@ const Compare = () => {
 	};
 
 	filteredPlayersFunc();
+	// Recompute only when the filters change, so the table can build its rows
+	// progressively (see useProgressiveRows).
+	const rows = useMemo(() => filteredPlayers, [players]);
+	const shownRows = useProgressiveRows(rows);
 
 	const resetPlayersSelect = () => {
 		setPlayers(playerDropdownValue);
@@ -117,7 +122,7 @@ const Compare = () => {
 					showFooter
 					theme='stats'
 					columns={columns}
-					data={filteredPlayers}
+					data={shownRows}
 					fixedHeader={true}
 					responsive
 					subHeader={subHeaderComponentMemo}

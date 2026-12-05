@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import useProgressiveRows from '../../shared/useProgressiveRows';
 import { rate } from '../../utils/format';
 import StatTile from '../../shared/StatTile';
 import PageHeader from '../../shared/PageHeader';
@@ -54,6 +55,13 @@ const Team = (props) => {
 	};
 
 	filteredPlayersFunc();
+	// Recompute only when the filters change, so the table can build its rows
+	// progressively (see useProgressiveRows).
+	const rows = useMemo(
+		() => filteredPlayers,
+		[props.teamName, props.teamId, years, sessions],
+	);
+	const shownRows = useProgressiveRows(rows);
 
 	let filteredTeams = [];
 	if (!isNaN(props.teamId)) {
@@ -195,7 +203,7 @@ const Team = (props) => {
 					theme='stats'
 					noHeader={true}
 					columns={columns}
-					data={filteredPlayers}
+					data={shownRows}
 					responsive
 					fixedHeader={true}
 					dense={true}
